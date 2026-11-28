@@ -1,0 +1,48 @@
+name: Pull request checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: dbt build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FPL_RAW_DIR: ${{ github.workspace }}/datastore/raw
+
+    steps:
+      - name: Check out the pull request's code
+        uses: actions/checkout@v6
+
+      - name: Check out the data branch
+        uses: actions/checkout@v6
+        with:
+          ref: data
+          path: datastore
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check the Python files compile
+        run: python -m py_compile src/*.py app/streamlit_app.py
+
+      - name: Build and test the warehouse
+        working-directory: dbt
+        run: |
+          mkdir -p ../data
+          dbt build
