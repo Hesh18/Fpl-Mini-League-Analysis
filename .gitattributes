@@ -1,1 +1,2 @@
 notebooks/** linguist-documentation
+*.sql linguist-language=SQL linguist-detectable
