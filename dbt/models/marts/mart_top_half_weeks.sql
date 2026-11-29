@@ -20,7 +20,7 @@ weeks AS (
     SELECT
         manager_id,
         gameweek,
-        net_points > median(net_points) OVER (PARTITION BY gameweek) AS top_half
+        net_points >= median(net_points) OVER (PARTITION BY gameweek) AS top_half
     FROM scores
 ),
 
